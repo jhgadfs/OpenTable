@@ -1,12 +1,13 @@
 <?php
 
     require_once __DIR__ . '/Ingredient.php';
+    require_once __DIR__ . '/../config/Database.php';
 
         class IngredientDAO {
         private PDO $database;
 
-        public function __construct(PDO $database) {
-            $this->database = $database;
+        public function __construct() {
+            $this->database = getDatabaseConnection();
         }
 
         public function getAllIngredients(): array {

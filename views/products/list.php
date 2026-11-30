@@ -2,6 +2,7 @@
 
 $counter = count($products);
 $selectedCategory = $categoryId ?? null;
+$jsCategory = json_encode($selectedCategory);
 
 function escape(string $value): string
 {
@@ -10,18 +11,8 @@ function escape(string $value): string
 
 $categoryQuery = $selectedCategory !== null ? '&categoria_id=' . $selectedCategory : '';
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Our menu | OpenTable</title>
-    <link rel="stylesheet" href="public/css/products.css">
-</head>
-<body>
-    <?php require_once __DIR__ . '/../templates/header.php';?>
-
-    <main>
+<main>
+<script src="public/js/categoryMemory.js" defer></script>
         <section class="intro">
             <p>Explore your menu</p>
             <h1>Something for every appetite</h1>
@@ -29,18 +20,19 @@ $categoryQuery = $selectedCategory !== null ? '&categoria_id=' . $selectedCatego
         </section>
 
         <div class="categories">
-            <a href="index.php?controller=product&action=index&page=1" class="category-button <?= $selectedCategory === null ? 'active' : '' ?>">All dishes</a>
-            <a href="index.php?controller=product&action=index&page=1&categoria_id=1" class="category-button <?= $selectedCategory === 1 ? 'active' : '' ?>">Starters</a>
-            <a href="index.php?controller=product&action=index&page=1&categoria_id=2" class="category-button <?= $selectedCategory === 2 ? 'active' : '' ?>">Main courses</a>
-            <a href="index.php?controller=product&action=index&page=1&categoria_id=3" class="category-button <?= $selectedCategory === 3 ? 'active' : '' ?>">Desserts</a>
-            <a href="index.php?controller=product&action=index&page=1&categoria_id=4" class="category-button <?= $selectedCategory === 4 ? 'active' : '' ?>">Drinks</a>
+            <a href="index.php?controller=product&action=index&page=1" class="category-button <?= $selectedCategory === null ? 'active' : '' ?>" value="null">All dishes</a>
+            <a href="index.php?controller=product&action=index&page=1&categoria_id=1" class="category-button <?= $selectedCategory === 1 ? 'active' : '' ?>" value="1">Starters</a>
+            <a href="index.php?controller=product&action=index&page=1&categoria_id=2" class="category-button <?= $selectedCategory === 2 ? 'active' : '' ?>" value="2">Main courses</a>
+            <a href="index.php?controller=product&action=index&page=1&categoria_id=3" class="category-button <?= $selectedCategory === 3 ? 'active' : '' ?>" value="3">Desserts</a>
+            <a href="index.php?controller=product&action=index&page=1&categoria_id=4" class="category-button <?= $selectedCategory === 4 ? 'active' : '' ?>" value="4">Drinks</a>
+            <a href="index.php?controller=product&action=index&page=1&categoria_id=5" class="category-button <?= $selectedCategory === 5 ? 'active' : '' ?>" value="5">Drinks</a>
         </div>
 
         <section class="products-grid">
             <?php foreach ($products as $product):
-                $imgName = $product->getName() . '.jpg';
-                $imgLink = 'public/img/productos/' . rawurlencode($imgName);
-                $imgLocation = __DIR__ . '/../../public/img/productos/' . $imgName;
+                $imgName = $product->getName() . '.webp';
+                $imgLink = 'public/img/productos/productosWebp/' . rawurlencode($imgName);
+                $imgLocation = __DIR__ . '/../../public/img/productos/productosWebp/' . $imgName;
             ?>
                 <article class="product-card">
                     <?php if (file_exists($imgLocation)): ?>
@@ -74,6 +66,4 @@ $categoryQuery = $selectedCategory !== null ? '&categoria_id=' . $selectedCatego
                 <?php endif; ?>
             </div>
         <?php endif; ?>
-    </main>
-</body>
-</html>
+</main>

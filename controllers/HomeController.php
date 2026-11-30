@@ -4,6 +4,7 @@ class HomeController
 {
     public function index(): void
     {
-        require __DIR__ . '/../views/home/Home.php';
+        $view = __DIR__ . '/../views/home/Home.php';
+        require __DIR__ . '/../views/Main.php';
     }
 }
