@@ -1,5 +1,8 @@
 <?php
+require_once __DIR__ . '/models/Product.php';
+require_once __DIR__ . '/models/Ingredient.php';
 
+session_start();
 function showError(int $code, string $message): void
 {
     http_response_code($code);
@@ -17,6 +20,9 @@ $allowedControllers = [
     'home' => 'HomeController',
     'product' => 'ProductController',
     'cart' => 'CartController',
+    'user' => 'UserController',
+    'admin' => 'AdminController',
+    'order' => 'OrderController',
 ];
 
 if (!isset($allowedControllers[$controllerName])) {
@@ -36,6 +42,10 @@ $controller = new $controllerClass();
 
 if (!is_callable([$controller, $action])) {
     showError(404, 'Action not found');
+}
+
+if($action === 'api'){
+    header('Content-Type: application/json; charset=utf-8');
 }
 
 $controller->$action();

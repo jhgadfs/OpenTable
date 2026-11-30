@@ -4,23 +4,13 @@ function escapeProductValue(string $value): string
     return htmlspecialchars($value, ENT_QUOTES, 'UTF-8');
 }
 
-$imageName = $product->getName() . '.jpg';
-$imagePath = __DIR__ . '/../../public/img/productos/' . $imageName;
-$imageUrl = 'public/img/productos/' . rawurlencode($imageName);
+$imageName = $product->getName() . '.webp';
+$imagePath = __DIR__ . '/../../public/img/productos/productosWebp/' . $imageName;
+$imageUrl = 'public/img/productos/productosWebp/' . rawurlencode($imageName);
 ?>
-<!DOCTYPE html>
-<html lang="en">
-<script src="public/js/main.js" defer></script>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?= escapeProductValue($product->getName()) ?> | OpenTable</title>
-    <link rel="stylesheet" href="public/css/products.css">
-</head>
-<body>
-    <?php require_once __DIR__ . '/../templates/header.php'; ?>
+<script src="public/js/chprice.js" defer></script>
 
-    <main class="product-detail">
+<main class="product-detail">
         <a href="index.php?controller=product&action=index">← Back to menu</a>
 
         <section class="product-detail-layout">
@@ -45,7 +35,8 @@ $imageUrl = 'public/img/productos/' . rawurlencode($imageName);
                         <legend>Choose your ingredients</legend>
                         <?php foreach ($ingredients as $ingredient): ?>
                             <div class="ingredient-option">
-                                <input type="checkbox" id="ingredient_<?= $ingredient->getId() ?>" name="ingredients[]" value="<?= $ingredient->getId() ?>">
+                                <input type="checkbox" id="ingredient_<?= $ingredient->getId() ?>" name="ingredient_ids[]" value="<?= $ingredient->getId() ?>" data-price="<?= $ingredient->getPrice() ?>">
+                                <label for="ingredient_<?= $ingredient->getId() ?>"><?= escapeProductValue($ingredient->getPrice()) ?> €</label>
                                 <label for="ingredient_<?= $ingredient->getId() ?>"><?= escapeProductValue($ingredient->getName()) ?></label>
                             </div>
                         <?php endforeach; ?>
@@ -58,6 +49,30 @@ $imageUrl = 'public/img/productos/' . rawurlencode($imageName);
                 </form>
             </div>
         </section>
-    </main>
-</body>
-</html>
+        <br>
+        <h2>Other dishes you might like</h2>
+        <br>
+        <section class="products-gridv2">
+            <?php foreach ($products as $productss):
+                $imgName = $productss->getName() . '.webp';
+                $imgLink = 'public/img/productos/productosWebp/' . rawurlencode($imgName);
+                $imgLocation = __DIR__ . '/../../public/img/productos/productosWebp/' . $imgName;
+            ?>
+                <article class="product-card">
+                    <?php if (file_exists($imgLocation)): ?>
+                        <img src="<?= $imgLink ?>" alt="<?= escapeProductValue($productss->getName()) ?>.webp">
+                    <?php else: ?>
+                        <div class="image-placeholder">Image coming soon</div>
+                    <?php endif; ?>
+                    <p class="category-name"><?= escapeProductValue($productss->getCategory()) ?></p>
+                    <h2><?= escapeProductValue($productss->getName()) ?></h2>
+                    <p><?= escapeProductValue($productss->getDescription()) ?></p>
+                    <div class="product-bottom">
+                        <strong><?= number_format($productss->getPrice(), 2) ?>€</strong>
+                        <a href="index.php?controller=product&action=show&id=<?= $productss->getId() ?>" class="cart-button">Add to cart</a>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+        </section>
+
+</main>
