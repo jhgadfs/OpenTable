@@ -78,6 +78,9 @@ function escapeCartValue(string $value): string
                         <div class="checkout-order-item">
                             <div>
                                 <strong><?= htmlspecialchars($item['product']->getName(), ENT_QUOTES, 'UTF-8') ?></strong>
+                                <?php if (!empty($item['offer'])): ?>
+                                    <span><?= htmlspecialchars($item['offer']['name'], ENT_QUOTES, 'UTF-8') ?> — <?= number_format((float) $item['offer']['discount'], 0) ?>% off</span>
+                                <?php endif; ?>
                                 <span>Quantity: <?= (int) $item['quantity'] ?></span>
                             </div>
                             <strong><?= number_format($cart->getItemTotal($item), 2) ?>€</strong>

@@ -2,6 +2,7 @@
 
 require_once __DIR__ . '/../models/User.php';
 require_once __DIR__ . '/../models/UserDAO.php';
+require_once __DIR__ . '/../models/OrderDAO.php';
 
 class UserController
 {
@@ -18,6 +19,91 @@ class UserController
 
         $view = __DIR__ . '/../views/users/Register.php';
         require __DIR__ . '/../views/Main.php';
+    }
+
+    public function profile(): void
+    {
+        if (empty($_SESSION['user_id'])) {
+            header('Location: index.php?controller=user&action=login');
+            exit;
+        }
+
+        $userDAO = new UserDAO();
+        $user = $userDAO->getById((int) $_SESSION['user_id']);
+
+        if ($user === null) {
+            unset($_SESSION['user_id'], $_SESSION['user_role']);
+            header('Location: index.php?controller=user&action=login');
+            exit;
+        }
+
+        $profileMessage = $_SESSION['profile_message'] ?? null;
+        unset($_SESSION['profile_message']);
+
+        $orderDAO = new OrderDAO();
+        $orders = $orderDAO->getOrdersByUserId($user->getId());
+
+        foreach ($orders as $orderIndex => $order) {
+            $details = $orderDAO->getOrderDetailsForUser(
+                (int) $order['id'],
+                $user->getId()
+            );
+
+            foreach ($details as $detailIndex => $detail) {
+                $details[$detailIndex]['ingredients'] =
+                    $orderDAO->getOrderIngredients((int) $detail['id']);
+            }
+
+            $orders[$orderIndex]['details'] = $details;
+        }
+        unset($order);
+
+        $view = __DIR__ . '/../views/users/Profile.php';
+        require __DIR__ . '/../views/Main.php';
+    }
+
+    public function updateProfile(): void
+    {
+        if (empty($_SESSION['user_id'])) {
+            header('Location: index.php?controller=user&action=login');
+            exit;
+        }
+
+        $name = trim((string) ($_POST['name'] ?? ''));
+        $email = filter_var(trim((string) ($_POST['email'] ?? '')), FILTER_VALIDATE_EMAIL);
+        $phone = trim((string) ($_POST['phone'] ?? ''));
+        $address = trim((string) ($_POST['address'] ?? ''));
+        $birthDate = trim((string) ($_POST['birth_date'] ?? ''));
+
+        if ($name === '' || $email === false) {
+            $_SESSION['profile_message'] = 'Enter your name and a valid email address.';
+            header('Location: index.php?controller=user&action=profile');
+            exit;
+        }
+
+        if ($birthDate !== '' && (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $birthDate)
+            || date('Y-m-d', strtotime($birthDate)) !== $birthDate)) {
+            $_SESSION['profile_message'] = 'Enter a valid birth date.';
+            header('Location: index.php?controller=user&action=profile');
+            exit;
+        }
+
+        try {
+            (new UserDAO())->updateProfile(
+                (int) $_SESSION['user_id'],
+                $name,
+                $email,
+                $phone === '' ? null : $phone,
+                $address === '' ? null : $address,
+                $birthDate === '' ? null : $birthDate
+            );
+            $_SESSION['profile_message'] = 'Your profile has been updated.';
+        } catch (PDOException $error) {
+            $_SESSION['profile_message'] = 'That email address is already in use.';
+        }
+
+        header('Location: index.php?controller=user&action=profile');
+        exit;
     }
 
     public function logout(): void

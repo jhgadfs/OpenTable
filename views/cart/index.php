@@ -27,6 +27,9 @@ function escapeCartValue(string $value): string
                             <div class="cart-item-info">
                                 <p class="category-name"><?= escapeCartValue($item['product']->getCategory())?></p>
                                 <h2><?php echo escapeCartValue($item['product']->getName()); ?></h2>
+                                <?php if (!empty($item['offer'])): ?>
+                                    <p class="cart-offer-label"><?= escapeCartValue($item['offer']['name']) ?> — <?= number_format((float) $item['offer']['discount'], 0) ?>% off</p>
+                                <?php endif; ?>
                                 <p><?php echo escapeCartValue($item['product']->getDescription()); ?></p>
                                 <p>Additional Ingredients: |
                                 <?php if(!empty($item['ingredients'])): ?>

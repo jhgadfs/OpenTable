@@ -19,6 +19,7 @@ $action = $_GET['action'] ?? 'index';
 $allowedControllers = [
     'home' => 'HomeController',
     'product' => 'ProductController',
+    'offer' => 'OfferController',
     'cart' => 'CartController',
     'user' => 'UserController',
     'admin' => 'AdminController',

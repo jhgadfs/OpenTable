@@ -185,6 +185,12 @@ body {
     }
 }
 
+.cart-offer-label {
+    color: #52634f;
+    font-size: 13px;
+    font-weight: 700;
+}
+
 button,
 input,
 select,
