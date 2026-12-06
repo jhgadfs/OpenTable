@@ -21,12 +21,14 @@ class Cart
     public function add(
         Product $product,
         int $quantity,
-        array $ingredients
+        array $ingredients,
+        ?array $offer = null
     ): void {
         $this->items[] = [
             'product' => $product,
             'quantity' => $quantity,
-            'ingredients' => $ingredients
+            'ingredients' => $ingredients,
+            'offer' => $offer
         ];
     }
 
@@ -48,6 +50,23 @@ class Cart
     public function getItemTotal(array $item): float
     {
         $price = $item['product']->getPrice();
+
+        if (!empty($item['offer'])) {
+            $type = $item['offer']['type'] ?? 'descuento';
+            if ($type === 'descuento') {
+                $discount = (float) ($item['offer']['discount'] ?? 0);
+                $price *= 1 - ($discount / 100);
+            } elseif ($type === 'combo') {
+                $price = (float) ($item['offer']['allocated_price'] ?? 0);
+            } elseif ($type === '2x1') {
+                $quantity = (int) $item['quantity'];
+                $price *= (int) ceil($quantity / 2);
+                foreach ($item['ingredients'] as $ingredient) {
+                    $price += $ingredient->getPrice() * $quantity;
+                }
+                return $price;
+            }
+        }
 
         foreach ($item['ingredients'] as $ingredient) {
             $price += $ingredient->getPrice();

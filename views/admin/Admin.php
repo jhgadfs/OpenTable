@@ -2,6 +2,21 @@
 <script src="public/js/admin.js" defer></script>
 
 <main class="admin-page">
+    <section class="admin-login" id="admin-login-section">
+        <p class="admin-eyebrow">OpenTable · Administration</p>
+        <h1>Admin login</h1>
+        <p class="admin-intro">Sign in with an account that has the admin role.</p>
+        <form id="admin-login-form">
+            <label for="admin-email">Email</label>
+            <input type="email" id="admin-email" name="email" autocomplete="username" required>
+            <label for="admin-password">Password</label>
+            <input type="password" id="admin-password" name="password" autocomplete="current-password" required>
+            <button type="submit" class="admin-primary-link">Log in</button>
+            <p id="admin-login-message" class="admin-intro" role="status"></p>
+        </form>
+    </section>
+
+    <div id="admin-dashboard" hidden>
     <div id="admin-overview">
         <section class="admin-welcome">
             <div>
@@ -9,7 +24,10 @@
                 <h1>Admin dashboard</h1>
                 <p class="admin-intro">Manage the restaurant’s menu and keep track of the work happening on your site.</p>
             </div>
-            <a class="admin-primary-link" href="index.php?controller=product&action=index">View the menu <span aria-hidden="true">→</span></a>
+            <div class="admin-welcome-actions">
+                <a class="admin-primary-link" href="index.php?controller=product&action=index">View the menu <span aria-hidden="true">→</span></a>
+                <button type="button" class="admin-row-button" id="admin-logout-button">Log out</button>
+            </div>
         </section>
 
         <section class="admin-summary" aria-label="Site overview">
@@ -90,6 +108,14 @@
         <h1>Products</h1>
         <p id="products-message" class="admin-intro">Products will appear here.</p>
         <button type="button" class="admin-add-button" data-add="products">Add product</button>
+        <div class="admin-filters">
+            <label>Search products <input id="products-search" type="search" placeholder="Name, category or ID"></label>
+            <label>Sort by <select id="products-sort">
+                <option value="">Default order</option><option value="name">Name</option>
+                <option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
+                <option value="id">ID</option>
+            </select></label>
+        </div>
         <div class="admin-table-wrapper">
             <table class="admin-table">
                 <thead>
@@ -126,6 +152,13 @@
         <p class="admin-eyebrow">Management</p>
         <h1>Orders</h1>
         <p id="orders-message" class="admin-intro">Orders will appear here.</p>
+        <div class="admin-filters">
+            <label>Search orders <input id="orders-search" type="search" placeholder="Order, customer or status"></label>
+            <label>Sort by <select id="orders-sort">
+                <option value="">Newest first</option><option value="date-old">Oldest first</option>
+                <option value="total-low">Total: low to high</option><option value="total-high">Total: high to low</option>
+            </select></label>
+        </div>
         <div class="admin-table-wrapper">
             <table class="admin-table">
                 <thead><tr><th>ID</th><th>Customer</th><th>Date</th><th>Total</th><th>Status</th><th>Payment</th><th>Actions</th></tr></thead>
@@ -147,4 +180,5 @@
             </table>
         </div>
     </section>
+    </div>
 </main>

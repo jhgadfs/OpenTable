@@ -2,8 +2,6 @@ USE MRestrDB;
 
 START TRANSACTION;
 
--- Categories used by the products page.
--- The UNIQUE constraint on categorias.nombre prevents duplicates.
 INSERT INTO categorias (nombre, descripcion, activa)
 VALUES
     ('Starters', 'Small dishes to share before the main course.', TRUE),
@@ -14,8 +12,6 @@ ON DUPLICATE KEY UPDATE
     descripcion = VALUES(descripcion),
     activa = VALUES(activa);
 
--- Base ingredients for future product customization.
--- The UNIQUE constraint on ingredientes.nombre prevents duplicates.
 INSERT INTO ingredientes (nombre, precio_extra, activo)
 VALUES
     ('Parmesan cheese', 1.50, TRUE),
@@ -34,7 +30,6 @@ ON DUPLICATE KEY UPDATE
 
 COMMIT;
 
--- Verification queries.
 SELECT id, nombre, descripcion, activa
 FROM categorias
 ORDER BY nombre;

@@ -76,6 +76,22 @@
                 $statement->execute();
             }
 
+            public function updateProfile(int $id, string $name, string $email, ?string $phone, ?string $address, ?string $birthDate): void
+            {
+                $sql = "UPDATE usuarios
+                        SET nombre = :name, email = :email, telefono = :phone,
+                            direccion = :address, fecha_nacimiento = :birth_date
+                        WHERE id = :id";
+                $statement = $this->database->prepare($sql);
+                $statement->bindValue(':name', $name, PDO::PARAM_STR);
+                $statement->bindValue(':email', $email, PDO::PARAM_STR);
+                $statement->bindValue(':phone', $phone, $phone === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+                $statement->bindValue(':address', $address, $address === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+                $statement->bindValue(':birth_date', $birthDate, $birthDate === null ? PDO::PARAM_NULL : PDO::PARAM_STR);
+                $statement->bindValue(':id', $id, PDO::PARAM_INT);
+                $statement->execute();
+            }
+
             public function deleteById(int $id): void
             {
                 $statement = $this->database->prepare("DELETE FROM usuarios WHERE id = :id");

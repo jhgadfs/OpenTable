@@ -85,7 +85,13 @@ class ProductDAO{
 
     public function deactivateAdminProduct(int $id): void
     {
-        $statement = $this->database->prepare("UPDATE productos SET activo = FALSE WHERE id = :id");
+        $statement = $this->database->prepare("UPDATE productos SET activo = 0 WHERE id = :id");
+        $statement->bindValue(':id', $id, PDO::PARAM_INT);
+        $statement->execute();
+    }
+    public function activateAdminProduct(int $id): void
+    {
+        $statement = $this->database->prepare("UPDATE productos SET activo = 1 WHERE id = :id");
         $statement->bindValue(':id', $id, PDO::PARAM_INT);
         $statement->execute();
     }

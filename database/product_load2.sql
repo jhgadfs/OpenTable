@@ -2,7 +2,6 @@ USE MRestrDB;
 
 START TRANSACTION;
 
--- Ingredients used by the additional dishes.
 INSERT INTO ingredientes (nombre, precio_extra, activo)
 VALUES
     ('Parmesan cheese', 1.50, TRUE),
@@ -22,7 +21,6 @@ ON DUPLICATE KEY UPDATE
     precio_extra = VALUES(precio_extra),
     activo = VALUES(activo);
 
--- Additional products. Images are intentionally left NULL for now.
 INSERT INTO productos (categoria_id, nombre, descripcion, precio, activo)
 SELECT c.id, 'Crispy garlic bread', 'Toasted bread with garlic, olive oil, and fresh herbs.', 5.50, TRUE
 FROM categorias AS c
@@ -71,8 +69,6 @@ WHERE c.nombre = 'Drinks'
       SELECT 1 FROM productos WHERE nombre = 'Sparkling lemonade'
   );
 
--- Link products with their default ingredients.
--- INSERT IGNORE makes this section safe to run again.
 INSERT IGNORE INTO producto_ingrediente (producto_id, ingrediente_id, cantidad)
 SELECT p.id, i.id, 1
 FROM productos AS p
@@ -111,7 +107,6 @@ WHERE p.nombre = 'Sparkling lemonade';
 
 COMMIT;
 
--- Verification query.
 SELECT
     p.id,
     c.nombre AS category,

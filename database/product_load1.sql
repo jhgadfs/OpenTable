@@ -2,7 +2,6 @@ USE MRestrDB;
 
 START TRANSACTION;
 
--- Categories are required because productos.categoria_id is a foreign key.
 INSERT INTO categorias (nombre, descripcion, activa)
 VALUES
     ('Starters', 'Small dishes to share before the main course.', TRUE),
@@ -13,8 +12,6 @@ ON DUPLICATE KEY UPDATE
     descripcion = VALUES(descripcion),
     activa = VALUES(activa);
 
--- imagen is intentionally omitted. It will remain NULL until images are added.
--- Each INSERT checks the product name so the script can be run again safely.
 INSERT INTO productos (categoria_id, nombre, descripcion, precio, activo)
     SELECT c.id, 'Mediterranean hummus', 'Creamy hummus with olive oil, paprika, and toasted bread.', 7.50, TRUE
 FROM categorias AS c
@@ -65,7 +62,6 @@ WHERE c.nombre = 'Drinks'
 
 COMMIT;
 
--- Verification query: image should be NULL for these seed products.
 SELECT
     p.id,
     c.nombre AS categoria,

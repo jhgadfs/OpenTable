@@ -1,14 +1,14 @@
 async function adminRequest(resource, method = 'GET', data = null) {
     const options = { method, headers: {} };
-    if (data !== null) {
+    let url = `index.php?controller=admin&action=api&function=${encodeURIComponent(resource)}`;
+    if (method === 'GET' && data !== null) {
+        url += `&${new URLSearchParams(data).toString()}`;
+    } else if (data !== null) {
         options.headers['Content-Type'] = 'application/json';
         options.body = JSON.stringify(data);
     }
 
-    const response = await fetch(
-        `index.php?controller=admin&action=api&function=${encodeURIComponent(resource)}`,
-        options
-    );
+    const response = await fetch(url, options);
     const result = await response.json();
     if (!response.ok) {
         throw new Error(result.error || 'The request failed.');
@@ -36,12 +36,35 @@ class Products {
     constructor() {
         this.body = document.getElementById('products-table-body');
         this.message = document.getElementById('products-message');
+        this.search = document.getElementById('products-search');
+        this.sort = document.getElementById('products-sort');
+        this.products = [];
+        this.search.addEventListener('input', () => this.render());
+        this.sort.addEventListener('change', () => this.render());
     }
 
     async load() {
         this.message.textContent = 'Loading products...';
         try {
-            const products = await adminRequest('products');
+            this.products = await adminRequest('products');
+            this.render();
+        } catch (error) {
+            this.message.textContent = error.message;
+        }
+    }
+
+    render() {
+        const searchText = this.search.value.trim().toLowerCase();
+        const products = this.products.filter(product =>
+            [product.id, product.nombre, product.categoria, product.precio]
+                .some(value => String(value ?? '').toLowerCase().includes(searchText))
+        );
+
+        if (this.sort.value === 'name') products.sort((a, b) => a.nombre.localeCompare(b.nombre));
+        if (this.sort.value === 'price-low') products.sort((a, b) => Number(a.precio) - Number(b.precio));
+        if (this.sort.value === 'price-high') products.sort((a, b) => Number(b.precio) - Number(a.precio));
+        if (this.sort.value === 'id') products.sort((a, b) => Number(a.id) - Number(b.id));
+
             this.body.replaceChildren();
             products.forEach(product => {
                 const row = document.createElement('tr');
@@ -52,15 +75,17 @@ class Products {
                 addCell(row, Number(product.activo) === 1 ? 'Active' : 'Inactive');
                 const actions = addCell(row, '');
                 addActionButton(actions, 'Edit', () => this.edit(product), true);
-                if (Number(product.activo) === 1) {
+                if (Number(product.activo) === 1) 
+                {
                     addActionButton(actions, 'Deactivate', () => this.deactivate(product.id));
+                }
+                if (Number(product.activo) === 0) 
+                {
+                    addActionButton(actions, 'Activate', () => this.activate(product.id));
                 }
                 this.body.append(row);
             });
-            this.message.textContent = products.length ? `${products.length} products` : 'No products found.';
-        } catch (error) {
-            this.message.textContent = error.message;
-        }
+        this.message.textContent = products.length ? `${products.length} products shown` : 'No products found.';
     }
 
     async add() {
@@ -95,15 +120,12 @@ class Products {
         if (price === null) return null;
         const description = prompt('Description (optional):', existing?.descripcion ?? '');
         if (description === null) return null;
-        const image = prompt('Image path (optional):', existing?.imagen ?? '');
-        if (image === null) return null;
 
         return {
             nombre: name,
             categoria_id: Number(categoryId),
             precio: Number(price),
             descripcion: description,
-            imagen: image
         };
     }
 
@@ -111,6 +133,15 @@ class Products {
         if (!confirm('Deactivate this product? It will no longer appear on the menu.')) return;
         try {
             await adminRequest('products', 'DELETE', { id });
+            await this.load();
+        } catch (error) {
+            this.message.textContent = error.message;
+        }
+    }
+    async activate(id) {
+        if (!confirm('Activate this product? It will appear on the menu.')) return;
+        try {
+            await adminRequest('activate-product', 'POST', { id });
             await this.load();
         } catch (error) {
             this.message.textContent = error.message;
@@ -194,12 +225,34 @@ class Orders {
     constructor() {
         this.body = document.getElementById('orders-table-body');
         this.message = document.getElementById('orders-message');
+        this.search = document.getElementById('orders-search');
+        this.sort = document.getElementById('orders-sort');
+        this.orders = [];
+        this.search.addEventListener('input', () => this.render());
+        this.sort.addEventListener('change', () => this.render());
     }
 
     async load() {
         this.message.textContent = 'Loading orders...';
         try {
-            const orders = await adminRequest('orders');
+            this.orders = await adminRequest('orders');
+            this.render();
+        } catch (error) {
+            this.message.textContent = error.message;
+        }
+    }
+
+    render() {
+        const searchText = this.search.value.trim().toLowerCase();
+        const orders = this.orders.filter(order =>
+            [order.id, order.usuario, order.estado, order.total, order.fecha_pedido]
+                .some(value => String(value ?? '').toLowerCase().includes(searchText))
+        );
+
+        if (this.sort.value === 'date-old') orders.sort((a, b) => a.fecha_pedido.localeCompare(b.fecha_pedido));
+        if (this.sort.value === 'total-low') orders.sort((a, b) => Number(a.total) - Number(b.total));
+        if (this.sort.value === 'total-high') orders.sort((a, b) => Number(b.total) - Number(a.total));
+
             this.body.replaceChildren();
             orders.forEach(order => {
                 const row = document.createElement('tr');
@@ -211,9 +264,34 @@ class Orders {
                 addCell(row, order.estado_pago);
                 const actions = addCell(row, '');
                 addActionButton(actions, 'Change status', () => this.changeStatus(order), true);
+                addActionButton(actions, 'Edit items', () => this.editItems(order));
                 this.body.append(row);
             });
-            this.message.textContent = orders.length ? `${orders.length} orders` : 'No orders found.';
+        this.message.textContent = orders.length ? `${orders.length} orders shown` : 'No orders found.';
+    }
+
+    async editItems(order) {
+        try {
+            const details = await adminRequest('order-details', 'GET', { id: order.id });
+            const lines = details.map(detail => `Detail ${detail.id}: ${detail.nombre_producto} x${detail.cantidad} (${detail.subtotal}€)`);
+            const action = prompt(`Order #${order.id}\n${lines.join('\n')}\n\nType ADD or REMOVE:`);
+            if (action === null) return;
+
+            if (action.toLowerCase() === 'add') {
+                const productId = Number(prompt('Product ID to add:'));
+                if (!productId) return;
+                const quantity = Number(prompt('Quantity:', '1'));
+                if (!quantity || quantity < 1) return;
+                await adminRequest('order-items', 'POST', { order_id: order.id, product_id: productId, quantity });
+            } else if (action.toLowerCase() === 'remove') {
+                const detailId = Number(prompt('Detail ID to remove:'));
+                if (!detailId) return;
+                await adminRequest('order-items', 'DELETE', { order_id: order.id, detail_id: detailId });
+            } else {
+                return;
+            }
+
+            await this.load();
         } catch (error) {
             this.message.textContent = error.message;
         }
@@ -252,10 +330,32 @@ class Users {
                 addCell(row, user.rol);
                 const actions = addCell(row, '');
                 addActionButton(actions, 'Edit', () => this.edit(user), true);
+                addActionButton(actions, 'Order history', () => this.showOrderHistory(user));
                 addActionButton(actions, 'Delete', () => this.delete(user.id));
                 this.body.append(row);
             });
             this.message.textContent = users.length ? `${users.length} users` : 'No users found.';
+        } catch (error) {
+            this.message.textContent = error.message;
+        }
+    }
+
+    async showOrderHistory(user) {
+        try {
+            const orders = await adminRequest('user-orders', 'GET', { id: user.id });
+            if (orders.length === 0) {
+                alert(`${user.nombre} has no orders.`);
+                return;
+            }
+
+            const history = orders.map(order => {
+                const products = order.details.map(detail =>
+                    `  ${detail.nombre_producto} x${detail.cantidad} (${detail.subtotal}€)`
+                ).join('\n');
+                return `Order #${order.id} — ${order.fecha_pedido} — ${order.estado} — ${order.total}€\n${products}`;
+            }).join('\n\n');
+
+            alert(`Order history for ${user.nombre}:\n\n${history}`);
         } catch (error) {
             this.message.textContent = error.message;
         }
@@ -357,4 +457,59 @@ class AdminView {
 }
 
 const admin = new AdminView();
-admin.initialize();
+
+const loginSection = document.getElementById('admin-login-section');
+const dashboard = document.getElementById('admin-dashboard');
+const loginForm = document.getElementById('admin-login-form');
+const loginMessage = document.getElementById('admin-login-message');
+const logoutButton = document.getElementById('admin-logout-button');
+let adminInitialized = false;
+
+function showAdminDashboard() {
+    loginSection.hidden = true;
+    dashboard.hidden = false;
+    sessionStorage.setItem('adminLoggedIn', 'true');
+    if (!adminInitialized) {
+        admin.initialize();
+        adminInitialized = true;
+    }
+}
+
+loginForm.addEventListener('submit', async event => {
+    event.preventDefault();
+    loginMessage.textContent = 'Signing in...';
+
+    const formData = new FormData(loginForm);
+    try {
+        await adminRequest('login', 'POST', {
+            email: formData.get('email'),
+            password: formData.get('password')
+        });
+        loginForm.reset();
+        loginMessage.textContent = '';
+        showAdminDashboard();
+    } catch (error) {
+        loginMessage.textContent = error.message;
+    }
+});
+
+logoutButton.addEventListener('click', async () => {
+    try {
+        await adminRequest('logout', 'POST', {});
+        loginForm.reset();
+        loginMessage.textContent = '';
+        sessionStorage.removeItem('adminLoggedIn');
+        dashboard.hidden = true;
+        loginSection.hidden = false;
+    } catch (error) {
+        console.error(error);
+    }
+});
+
+adminRequest('session')
+    .then(() => showAdminDashboard())
+    .catch(() => {
+        sessionStorage.removeItem('adminLoggedIn');
+        loginSection.hidden = false;
+        dashboard.hidden = true;
+    });
